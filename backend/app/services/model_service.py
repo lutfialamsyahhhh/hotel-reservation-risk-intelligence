@@ -100,6 +100,80 @@ class ModelInferenceService:
         """Return model metadata dictionary."""
         return self._metadata
 
+    def get_feature_importance(self, top_n: int = 12) -> list[dict[str, Any]]:
+        """Return top-N feature importances directly from the loaded CatBoost model."""
+        if not self.is_loaded or self._model is None:
+            return []
+        importances = self._model.get_feature_importance()
+        pairs = sorted(
+            zip(self._all_features, importances, strict=True),
+            key=lambda item: float(item[1]),
+            reverse=True,
+        )[:top_n]
+        return [{"name": name, "importance": round(float(score), 2)} for name, score in pairs]
+
+    def validate_bulk_dataframe(self, df: pd.DataFrame) -> None:
+        """Validate that an uploaded CSV DataFrame contains required reservation columns."""
+        cols = set(df.columns)
+        missing: list[str] = []
+
+        for required in [
+            "hotel",
+            "lead_time",
+            "adr",
+            "deposit_type",
+            "market_segment",
+            "customer_type",
+        ]:
+            if required not in cols:
+                missing.append(required)
+
+        has_stay = "total_stay_nights" in cols or {
+            "stays_in_weekend_nights",
+            "stays_in_week_nights",
+        }.issubset(cols)
+        if not has_stay:
+            missing.append(
+                "stays_in_weekend_nights & stays_in_week_nights (atau total_stay_nights)"
+            )
+
+        has_guests = "total_guests" in cols or "adults" in cols
+        if not has_guests:
+            missing.append("adults (atau total_guests)")
+
+        has_dates = {
+            "arrival_year",
+            "arrival_month_num",
+            "arrival_week_number",
+            "arrival_day",
+        }.issubset(cols) or {
+            "arrival_date_year",
+            "arrival_date_month",
+            "arrival_date_week_number",
+            "arrival_date_day_of_month",
+        }.issubset(cols)
+        if not has_dates:
+            missing.append(
+                "arrival_date_year, arrival_date_month, arrival_date_week_number, "
+                "arrival_date_day_of_month"
+            )
+
+        has_history = {
+            "previous_booking_activity",
+            "previous_cancellation_rate",
+        }.issubset(cols) or {
+            "previous_cancellations",
+            "previous_bookings_not_canceled",
+        }.issubset(cols)
+        if not has_history:
+            missing.append("previous_cancellations & previous_bookings_not_canceled")
+
+        if missing:
+            raise ValueError(
+                "Struktur kolom CSV tidak sesuai. Kolom wajib yang tidak ditemukan: "
+                + ", ".join(missing)
+            )
+
     def get_risk_label(self, probability: float) -> str:
         """Map cancellation probability to business risk tier."""
         if probability < self._low_threshold:
@@ -114,14 +188,23 @@ class ModelInferenceService:
 
         # Total stays & Total guests
         if "total_stay_nights" not in data.columns:
-            data["total_stay_nights"] = (
-                data["stays_in_weekend_nights"] + data["stays_in_week_nights"]
-            ).astype(int)
+            weekend = pd.to_numeric(data["stays_in_weekend_nights"], errors="coerce").fillna(0)
+            week = pd.to_numeric(data["stays_in_week_nights"], errors="coerce").fillna(0)
+            data["total_stay_nights"] = (weekend + week).astype(int)
 
         if "total_guests" not in data.columns:
-            data["total_guests"] = (
-                data["adults"] + data.get("children", 0).fillna(0) + data.get("babies", 0).fillna(0)
-            ).astype(int)
+            adults = pd.to_numeric(data["adults"], errors="coerce").fillna(0)
+            children = (
+                pd.to_numeric(data["children"], errors="coerce").fillna(0)
+                if "children" in data.columns
+                else 0
+            )
+            babies = (
+                pd.to_numeric(data["babies"], errors="coerce").fillna(0)
+                if "babies" in data.columns
+                else 0
+            )
+            data["total_guests"] = (adults + children + babies).astype(int)
 
         # Date normalization
         if "arrival_year" not in data.columns and "arrival_date_year" in data.columns:
@@ -210,6 +293,7 @@ class ModelInferenceService:
         if not self.is_loaded:
             raise RuntimeError("Model is not loaded.")
 
+        self.validate_bulk_dataframe(df)
         start_time = time.perf_counter()
         processed_df = self.preprocess_dataframe(df)
 

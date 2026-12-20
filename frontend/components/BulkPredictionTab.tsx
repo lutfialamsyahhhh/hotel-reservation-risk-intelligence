@@ -20,7 +20,13 @@ import { BulkPredictionResponse } from "@/types";
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_ROW_LIMIT = 10000;
 
-export const BulkPredictionTab: React.FC = () => {
+interface BulkPredictionTabProps {
+  optimalThreshold?: number;
+}
+
+export const BulkPredictionTab: React.FC<BulkPredictionTabProps> = ({
+  optimalThreshold = 0.54,
+}) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,24 +139,12 @@ export const BulkPredictionTab: React.FC = () => {
     document.body.removeChild(link);
   };
 
-  const exportResultsToCsv = () => {
-    if (!response) return;
-    const header = "row_id,hotel,lead_time,adr,customer_type,probability,risk_label,is_canceled\n";
-    const rows = response.results
-      .map(
-        (r) =>
-          `${r.row_id},"${r.key_summary.hotel}",${r.key_summary.lead_time},${r.key_summary.adr},"${r.key_summary.customer_type}",${r.probability},"${r.risk_label}",${r.is_canceled_prediction}`
-      )
-      .join("\n");
-
-    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", `hasil_prediksi_pembatalan_hotel_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const escapeCsvField = (value: string | number) => {
+    const str = String(value);
+    if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
   };
 
   const filteredRows =
@@ -168,6 +162,36 @@ export const BulkPredictionTab: React.FC = () => {
 
       return matchesRisk && matchesSearch;
     }) || [];
+
+  const exportResultsToCsv = () => {
+    if (!response || filteredRows.length === 0) return;
+    const header = "row_id,hotel,lead_time,adr,customer_type,probability,risk_label,is_canceled\n";
+    const rows = filteredRows
+      .map(
+        (r) =>
+          [
+            r.row_id,
+            escapeCsvField(r.key_summary.hotel),
+            r.key_summary.lead_time,
+            r.key_summary.adr,
+            escapeCsvField(r.key_summary.customer_type),
+            r.probability,
+            escapeCsvField(r.risk_label),
+            r.is_canceled_prediction,
+          ].join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `hasil_prediksi_pembatalan_hotel_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const totalPages = Math.ceil(filteredRows.length / rowsPerPage) || 1;
   const paginatedRows = filteredRows.slice(
@@ -319,7 +343,7 @@ export const BulkPredictionTab: React.FC = () => {
                     {(response.risk_distribution.cancellation_rate_predicted * 100).toFixed(1)}%
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Berdasarkan ambang batas optimal (cutoff 0.54)
+                    Berdasarkan ambang batas optimal (cutoff {optimalThreshold.toFixed(2)})
                   </p>
                 </div>
 
@@ -447,7 +471,9 @@ export const BulkPredictionTab: React.FC = () => {
                 {/* Export Button */}
                 <button
                   onClick={exportResultsToCsv}
-                  className="btn-primary text-xs py-1.5 px-3.5 h-9 inline-flex items-center gap-1.5"
+                  disabled={filteredRows.length === 0}
+                  title={`Ekspor ${filteredRows.length} baris hasil sesuai filter saat ini ke CSV`}
+                  className="btn-primary text-xs py-1.5 px-3.5 h-9 inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Ekspor Hasil (.CSV)</span>

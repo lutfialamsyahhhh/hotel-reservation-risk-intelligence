@@ -4,7 +4,7 @@ Write-Host "=== [1/4] Creating Directory Skeleton ===" -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path `
   "backend\app\api", "backend\app\schemas", "backend\app\services", "backend\app\ml\models\champion", "backend\tests", `
   "frontend\app", "frontend\components", "frontend\lib", "frontend\types", "frontend\public", `
-  "ml\notebooks", "ml\experiments", "ml\reports", `
+  "ml\notebooks", "ml\experiments", `
   "data\raw", "data\processed", "data\sample", "data\outputs", `
   "reports\benchmark" | Out-Null
 
@@ -23,9 +23,7 @@ if (-not (Test-Path $logPath)) {
 }
 
 Write-Host "=== [4/4] Running Quality Check (Ruff & Pytest) ===" -ForegroundColor Cyan
-Set-Location backend
-ruff check .
-pytest
-Set-Location ..
+ruff check backend/ ml/
+pytest backend/tests/ -v
 
 Write-Host "=== Stage 1 Setup Completed Successfully! ===" -ForegroundColor Green

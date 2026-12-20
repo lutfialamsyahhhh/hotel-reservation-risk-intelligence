@@ -31,7 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navItems = [
     { id: "overview", label: "Ringkasan Eksekutif", icon: Layers },
-    { id: "benchmark", label: "Tolak Ukur Model", icon: BarChart3 },
+    { id: "benchmark", label: "Tolok Ukur Model", icon: BarChart3 },
     { id: "single", label: "Prediksi Satuan", icon: Activity },
     { id: "bulk", label: "Analitik Batch CSV", icon: FileSpreadsheet },
   ] as const;

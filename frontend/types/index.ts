@@ -111,11 +111,17 @@ export interface ThresholdScanPoint {
   accuracy: number;
 }
 
+export interface FeatureImportanceItem {
+  name: string;
+  importance: number;
+}
+
 export interface BenchmarkResponse {
   benchmark_timestamp: string;
   champion: string;
   models: BenchmarkModel[];
   threshold_scan_results: ThresholdScanPoint[];
+  feature_importance?: FeatureImportanceItem[];
 }
 
 export interface HealthStatusResponse {

@@ -1,0 +1,7 @@
+kolom,jenis_temuan,jumlah_baris,persentase_dari_mentah,keterangan
+company,Data Kosong (Missing Value),112593,94.3069,"Nilai kosong pada 119,390 baris mentah"
+agent,Data Kosong (Missing Value),16340,13.6862,"Nilai kosong pada 119,390 baris mentah"
+country,Data Kosong (Missing Value),488,0.4087,"Nilai kosong pada 119,390 baris mentah"
+children,Data Kosong (Missing Value),4,0.0034,"Nilai kosong pada 119,390 baris mentah"
+adr,Nilai Tidak Wajar (Negatif),1,0.0008,"Hotel=Resort Hotel, adr=-6.38 -> diganti median 75.00"
+"adults, children, babies",Catatan Tidak Valid (0 Tamu),180,0.1508,Dihapus sehingga tersisa 119.210 baris bersih

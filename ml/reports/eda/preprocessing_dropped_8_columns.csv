@@ -1,0 +1,9 @@
+Nama_Kolom_Dihapus,Kategori,Alasan_Penghapusan
+reservation_status,Kebocoran Data,"Status akhir reservasi (Check-Out, Canceled, No-Show) baru diketahui setelah kejadian."
+reservation_status_date,Kebocoran Data,Tanggal perubahan status akhir reservasi yang belum tersedia saat tamu memesan.
+name,Identitas Buatan,Atribut nama tamu buatan pada dataset Kaggle; unik dan tidak relevan untuk pola umum.
+email,Identitas Buatan,Atribut email buatan pada dataset Kaggle; unik dan tidak relevan untuk pola pembatalan.
+phone-number,Identitas Buatan,Atribut nomor telepon buatan pada dataset Kaggle; unik dan tidak relevan untuk pola umum.
+credit_card,Identitas Buatan,Atribut nomor kartu pembayaran buatan; disisihkan sesuai etika privasi data.
+company,Kode Anonim,"Kode identitas perusahaan yang kosong pada 94,31% transaksi."
+agent,Kode Anonim,Kode angka agen perjalanan yang spesifik pada dataset lama dan sulit digeneralisasi.

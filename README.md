@@ -1,230 +1,267 @@
-# Hotel Reservation Risk Intelligence (SDG 8 MVP)
+# HotelRiskAI — Hotel Reservation Risk Intelligence
 
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Next.js 14](<https://img.shields.io/badge/Next.js-14.1.3%20(App%20Router)-black.svg?logo=next.js&logoColor=white>)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.4.2-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![CatBoost](<https://img.shields.io/badge/CatBoost-Native%20GPU%20(.cbm)-FFCC00.svg?logo=catboost&logoColor=black>)](https://catboost.ai/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.1-38B2AC.svg?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Pytest](<https://img.shields.io/badge/Pytest-20%2F20%20Passed%20(100%25)-brightgreen.svg?logo=pytest&logoColor=white>)](https://docs.pytest.org/)
-[![Ruff](https://img.shields.io/badge/Linter-Ruff%20%26%20ESLint%20Clean-000000.svg?logo=ruff&logoColor=white)](https://github.com/astral-sh/ruff)
-[![SDG 8](https://img.shields.io/badge/SDG%208-Decent%20Work%20%26%20Economic%20Growth-A21942.svg)](https://sdgs.un.org/goals/goal8)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-14.1.3-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.4.2-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![CatBoost](https://img.shields.io/badge/CatBoost-GPU%20(.cbm)-FFCC00?logo=catboost&logoColor=black)](https://catboost.ai/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.1-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Pytest](https://img.shields.io/badge/Pytest-22%2F22%20Passed-16A34A?logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![SDG 8](https://img.shields.io/badge/SDG%208-Decent%20Work%20%26%20Economic%20Growth-A21942)](https://sdgs.un.org/goals/goal8)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Platform intelijen prediktif berbasis _Machine Learning_ untuk mengantisipasi risiko pembatalan reservasi hotel secara _real-time_ maupun pemrosesan _batch_ CSV skala besar. Mengusung arsitektur **Decoupled Monorepo** kelas industri yang menggabungkan model _Champion_ **CatBoost Classifier (.cbm)** berakurasi tinggi dengan antarmuka web modern **Next.js 14** dan REST API performa tinggi **FastAPI**.
-
----
-
-## 📌 Gambaran Umum & Nilai Bisnis
-
-- **Tantangan Industri Perhotelan**: Pembatalan reservasi historis mencapai **37,08%** (44.224 dari 119.210 reservasi). Pembatalan mendadak memicu kamar kosong (_unoccupied room loss_), menggerus _Average Daily Rate (ADR)_ dan _RevPAR_, serta mendorong praktik _blind overbooking_ spekulatif yang berujung pada penolakan tamu yang hadir (_bumping guests_).
-- **Solusi Berbasis AI**: Sistem memetakan 32 karakteristik pemesanan menjadi estimasi probabilitas pembatalan terkalibrasi ($0,0 - 1,0$), menetapkan **ambang batas keputusan optimal $\theta^* = 0,54$** (F1-Score: **83,27%**, Recall: **85,04%**, ROC-AUC: **0,9470**), dan mengelompokkan risiko ke dalam 3 zona operasional:
-  - 🟢 **Risiko Rendah ($< 35\%$)**: Konfirmasi standar & penuhi preferensi kamar.
-  - 🟡 **Risiko Sedang ($35\% - 53\%$)**: Kirimkan email pengingat ramah & tawarkan promosi _add-on_.
-  - 🔴 **Risiko Tinggi ($\ge 54\%$)**: Konfirmasi ulang deposit/kartu jaminan & siapkan kuota _overbooking buffer_ terukur.
-- **Korelasi SDG 8 (Pekerjaan Layak & Pertumbuhan Ekonomi)**:
-  - **Target 8.2**: Optimalisasi produktivitas dan proteksi pendapatan kamar hotel.
-  - **Target 8.8**: Mengeliminasi stres kerja staf meja depan (_front-desk_) akibat konflik penolakan tamu yang tidak terencana.
+Platform intelijen prediktif berbasis *Machine Learning* untuk memperkirakan risiko pembatalan reservasi hotel secara *real-time* maupun pemrosesan *batch* CSV. Dibangun dengan arsitektur **Decoupled Monorepo** yang mengintegrasikan model **CatBoost Classifier** (`.cbm`, 3,97 MiB) dengan layanan **REST API FastAPI** dan antarmuka web **Next.js 14**.
 
 ---
 
-## 🏛️ Arsitektur Sistem Monorepo
+## Ringkasan Proyek & Dampak Bisnis
+
+- **Permasalahan:** Pada dataset historis *Hotel Booking Demand* (119.210 reservasi valid, periode 1 Juli 2015 – 31 Agustus 2017), tingkat pembatalan mencapai **37,08%** (44.199 transaksi). Pembatalan mendadak mengakibatkan kehilangan pendapatan kamar kosong serta mendorong praktik *overbooking* spekulatif yang membebani staf *front-desk*.
+- **Solusi:** Pipeline *machine learning* bebas kebocoran data mengolah **32 fitur** (23 numerik + 9 kategorikal) untuk menghasilkan probabilitas pembatalan terkalibrasi (`0,0–1,0`), menggunakan **ambang batas keputusan optimal `0,54`**, lalu memetakan setiap pemesanan ke dalam 3 zona operasional:
+  - **Risiko Rendah (`< 35,00%`):** Konfirmasi reservasi standar dan prioritaskan preferensi kamar tamu.
+  - **Risiko Sedang (`35,00% – 53,99%`):** Kirim pengingat kedatangan atau tawarkan layanan tambahan 3 hari sebelum *check-in*.
+  - **Risiko Tinggi (`>= 54,00%`):** Prioritaskan konfirmasi ulang deposit/kartu jaminan dan siapkan cadangan kapasitas secara terukur.
+- **Keselarasan SDG 8 (*Decent Work and Economic Growth*):**
+  - **Target 8.2:** Menjaga efisiensi pengelolaan kamar dan pendapatan hotel.
+  - **Target 8.8:** Mengurangi beban stres operasional staf meja depan akibat konflik penolakan tamu mendadak.
+
+---
+
+## Arsitektur Sistem
 
 ```text
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        HOTEL RISK INTELLIGENCE MONOREPO                                │
-├──────────────────────────────────────────┬─────────────────────────────────────────────┤
-│ FRONTEND LAYER (Port 3000 / 3001)        │ BACKEND ENGINE LAYER (Port 8000)            │
-│ • Next.js 14 App Router + React 18       │ • FastAPI REST API Framework                │
-│ • TypeScript Strict Type-Safety          │ • CatBoost Native Binary (.cbm: 3.97 MB)    │
-│ • Tailwind CSS & Recharts Obsidian Dark  │ • Pydantic V2 Contract Validation           │
-│ • Responsive Single & Bulk Ingestion     │ • Thread-Safe CSV Logging (asyncio.Lock)    │
-└──────────────────────────────────────────┴─────────────────────────────────────────────┘
-                                  │                     │
-                    HTTP REST API │ (JSON / Multipart)  │ File-Based Ingestion
-                                  ▼                     ▼
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ DATA & REPRODUCIBILITY LAYER                                                           │
-│ • data/raw/             : Dataset asli Hotel Booking Demand (119.390 baris)            │
-│ • data/processed/       : 119.210 data bersih (Split 70% Train, 15% Val, 15% Test)    │
-│ • data/sample/          : template_hotel_bookings_batch.csv untuk pengujian demo       │
-│ • data/outputs/         : prediction_logs.csv (Append-only thread-safe audit log)      │
-│ • backend/.../champion/ : catboost_model.cbm + model_metadata.json                     │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────┐       HTTP / JSON / CSV       ┌──────────────────────────────────┐
+│     FRONTEND (Next.js 14)        │ ◄───────────────────────────► │      BACKEND (FastAPI)           │
+│ • App Router + TypeScript        │   GET  /health (15s poll)     │ • Singleton CatBoost (.cbm)      │
+│ • Tailwind CSS (Dark/Light Mode) │   GET  /models/benchmark      │ • Pydantic V2 Schema Validation  │
+│ • Recharts Visualizations        │   POST /predict               │ • CSV Guardrails (5 MB / 10k)    │
+│ • Single & Batch CSV UI          │   POST /predict/bulk          │ • Async CSV Logger (asyncio.Lock)│
+└──────────────────────────────────┘                               └──────────────────────────────────┘
+                                                                                    │
+                                                                                    ▼
+                                                                   data/outputs/prediction_logs.csv
 ```
 
 ---
 
-## 📂 Struktur Direktori Proyek
+## Struktur Direktori Proyek
 
 ```text
 hotel-booking-cancellation/
-├── frontend/                         # Next.js 14 Client Application
-│   ├── app/                          # Layout, Pages, & Global Tailwind CSS
-│   ├── components/                   # Navbar, OverviewTab, BenchmarkTab, SinglePredictionTab, BulkPredictionTab, Footer
-│   ├── lib/                          # API Client & Healthcheck Service
-│   ├── types/                        # TypeScript Interfaces
-│   ├── public/                       # Static Assets & Template CSV
-│   └── package.json                  # Frontend Dependencies & Scripts
-├── backend/                          # FastAPI Backend Application
+├── backend/                          # Layanan REST API FastAPI & pengujian otomatis
 │   ├── app/
-│   │   ├── api/                      # REST Endpoints (/health, /predict, /predict/bulk, /models/benchmark)
-│   │   ├── schemas/                  # Pydantic Ingestion & Response Models
-│   │   ├── services/                 # ModelInferenceService & AsyncPredictionLogger
-│   │   ├── ml/models/champion/       # Champion Artifact (catboost_model.cbm & model_metadata.json)
-│   │   └── main.py                   # Lifespan Handler, CORS, & App Setup
-│   ├── tests/                        # 20 Pytest Test Cases (100% Passed)
-│   ├── pyproject.toml                # Ruff Linter & Pytest Config
-│   └── requirements.txt              # Pinned Python Dependencies
-├── ml/                               # Machine Learning Experiments
-│   ├── experiments/                  # Preprocessing, Benchmarking, & Stress-Test Scripts
-│   └── reports/                      # Benchmark Results & Evaluations
-├── data/                             # Data Assets & File-Based Storage
-│   ├── raw/                          # Raw CSV Dataset
-│   ├── processed/                    # Clean Parquet Splits & feature_metadata.json
-│   ├── sample/                       # template_hotel_bookings_batch.csv
-│   └── outputs/                      # prediction_logs.csv
-├── .env.example                      # Environment Configuration Template
-├── .gitignore                        # Git Track Exclusion Rules
-└── README.md                         # Enterprise Project Documentation
+│   │   ├── api/endpoints.py          # Endpoint /health, /models/benchmark, /predict, /predict/bulk
+│   │   ├── schemas/prediction.py     # Skema validasi Pydantic V2 (27 input + validasi tanggal)
+│   │   ├── services/
+│   │   │   ├── model_service.py      # Inferensi CatBoost, 32 fitur, & validasi kolom CSV
+│   │   │   └── logging_service.py    # Logger CSV asinkron aman konkurensi (asyncio.Lock)
+│   │   ├── ml/models/champion/
+│   │   │   ├── catboost_model.cbm    # Artefak model juara (GPU, 721 pohon, 3,97 MiB)
+│   │   │   └── model_metadata.json   # Threshold, zona risiko, 32 fitur, & metrik evaluasi
+│   │   └── main.py                   # Entry-point FastAPI, lifespan load, & CORS
+│   ├── tests/                        # 22 unit & integration tests (Pytest)
+│   ├── pyproject.toml                # Konfigurasi Ruff & Pytest
+│   └── requirements.txt              # Dependensi Python backend & ML
+├── frontend/                         # Aplikasi Web Next.js 14 (TypeScript + Tailwind CSS)
+│   ├── app/                          # Layout, global CSS, & halaman utama (polling /health 15 dtk)
+│   ├── components/                   # Navbar, OverviewTab, BenchmarkTab, SinglePredictionTab,
+│   │                                 # BulkPredictionTab, CustomChartTooltip, Footer
+│   ├── lib/api.ts                    # Klien HTTP API (timeout healthcheck 4 dtk)
+│   ├── types/index.ts                # Definisi tipe TypeScript
+│   ├── public/                       # template_hotel_bookings_batch.csv (500 baris)
+│   └── package.json                  # Dependensi & skrip npm
+├── ml/                               # Eksperimen, notebook, & laporan evaluasi ML
+│   ├── experiments/
+│   │   ├── data_preprocessing.py     # Pembersihan data, anti-leakage 8 kolom, & split 70:15:15
+│   │   ├── train_benchmark.py        # Benchmark 3 model, tuning 41 threshold, & ekspor .cbm
+│   │   └── stress_test_model.py      # Uji monotonisitas, outlier, Brier Score, & ECE
+│   ├── notebooks/
+│   │   ├── 01_data_audit.ipynb       # Audit data mentah & verifikasi pra-pemrosesan
+│   │   └── 02_model_benchmarking.ipynb # Visualisasi perbandingan model, CM, & Top 12 fitur
+│   └── reports/                      # Bukti statis lengkap (PNG, CSV, TXT, JSON)
+│       ├── generate_ml_reports.py    # Skrip generator read-only laporan ML
+│       ├── best_params.json          # Hyperparameter CatBoost aktual & threshold optimal
+│       ├── metrics_summary.csv       # Rekap metrik LR, RF, & CatBoost (val/test)
+│       ├── eda/                      # Skema 36 kolom, anomali, Tabel 4.6–4.12, & grafik EDA
+│       └── evaluation/               # Laporan klasifikasi, CM, ROC/PR, threshold, & kalibrasi
+├── reports/
+│   └── benchmark/benchmark_results.json # Sumber data JSON untuk endpoint /models/benchmark
+├── data/
+│   ├── raw/                          # Dataset mentah hotel_booking.csv (tidak di-track Git)
+│   ├── processed/                    # Split Parquet/CSV (tidak di-track) & feature_metadata.json
+│   ├── sample/                       # template_hotel_bookings_batch.csv (500 baris)
+│   └── outputs/                      # prediction_logs.csv (append-only, tidak di-track)
+├── setup_env.ps1 / setup_env.sh      # Skrip penyiapan environment otomatis
+├── .env.example                      # Template variabel lingkungan
+├── LICENSE                           # Lisensi MIT
+└── README.md                         # Dokumentasi proyek
 ```
 
 ---
 
-## 🚀 Panduan Instalasi & Menjalankan (Quick Start Guide)
+## Panduan Instalasi & Menjalankan
 
-Proyek ini bersifat _plug-and-play_ dan dapat dijalankan langsung di mesin lokal baru tanpa kesalahan konfigurasi.
+### Prasyarat
+- **Python** `3.9+` (disarankan `3.10`–`3.12`)
+- **Node.js** `18.x` atau `20.x` LTS beserta `npm`
+- **Git**
 
-### 1. Prasyarat Sistem
-
-- **Python**: Versi `3.9`, `3.10`, `3.11`, atau `3.12`
-- **Node.js**: Versi `18.x` atau `20.x` LTS (disertai `npm`)
-- **Git**: Versi terbaru
-
-### 2. Kloning Repositori
+### 1. Kloning Repositori
 
 ```bash
-git clone https://github.com/your-org/hotel-booking-cancellation.git
-cd hotel-booking-cancellation
+git clone https://github.com/lutfialamsyahhhh/hotel-reservation-risk-intelligence.git
+cd hotel-reservation-risk-intelligence
 ```
 
-### 3. Menjalankan Backend (FastAPI Engine)
+### 2. Penyiapan Backend (FastAPI)
 
-Buka terminal baru di folder root proyek:
+**Opsi Otomatis (Windows PowerShell):**
+```powershell
+.\setup_env.ps1
+```
 
-```bash
-# 1. Buat dan aktifkan virtual environment
+**Opsi Manual:**
+```powershell
 python -m venv .venv
 
-# Windows (PowerShell):
+# Windows PowerShell
 .\.venv\Scripts\Activate.ps1
-# Linux / macOS:
-source .venv/bin/activate
+# Linux / macOS
+# source .venv/bin/activate
 
-# 2. Install dependensi Python
 pip install --upgrade pip
 pip install -r backend/requirements.txt
-
-# 3. Jalankan server FastAPI Uvicorn
-cd backend
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-> **Backend API aktif di:** `http://127.0.0.1:8000`  
-> **Swagger UI Dokumentasi Interaktif:** `http://127.0.0.1:8000/docs`
-
-### 4. Menjalankan Frontend (Next.js 14 Dashboard)
-
-Buka terminal kedua di folder root proyek:
-
-```bash
-# 1. Masuk ke direktori frontend
-cd frontend
-
-# 2. Install dependensi Node.js
-npm install
-
-# 3. Jalankan development server
-npm run dev
+**Menjalankan Server Backend (dari root proyek):**
+```powershell
+python -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
 ```
 
-> **Dashboard Web aktif di:** `http://localhost:3000` (atau `http://localhost:3001`)
+- API aktif di: `http://127.0.0.1:8000`
+- Dokumentasi interaktif (Swagger UI): `http://127.0.0.1:8000/docs`
+
+### 3. Menjalankan Frontend (Next.js 14)
+
+Buka terminal kedua dari root proyek:
+```powershell
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
+
+- Dashboard web aktif di: `http://localhost:3000`
 
 ---
 
-## 📡 Dokumentasi Endpoint REST API
+## Dokumentasi Endpoint REST API
 
-| Endpoint            | Metode | Deskripsi                                                      | Input Utama               | Respon Utama                                     |
-| ------------------- | :----: | -------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
-| `/health`           | `GET`  | Memeriksa kesiapan service backend, model ML, dan file log     | -                         | `status: "healthy"`, `model_loaded: true`        |
-| `/models/benchmark` | `GET`  | Mengambil matriks komparasi 3 model dan kurva threshold        | -                         | Ringkasan metrik F1, Recall, ROC-AUC, CM         |
-| `/predict`          | `POST` | Inferensi prediktif _real-time_ untuk satu data reservasi      | JSON payload (26 atribut) | `probability`, `risk_label`, `request_id`        |
-| `/predict/bulk`     | `POST` | Pemrosesan batch file CSV (Guardrail maks 5 MB / 10.000 baris) | Multipart File (`.csv`)   | Distribusi risiko batch, latensi ms, tabel baris |
+| Metode | Endpoint | Deskripsi | Masukan Utama | Keluaran Utama |
+| :---: | --- | --- | --- | --- |
+| `GET` | `/health` | Cek status server, pemuatan model, dan ambang batas aktif | — | `status`, `model_loaded`, `optimal_threshold` |
+| `GET` | `/models/benchmark` | Data perbandingan 3 model, kurva threshold, & Top 12 fitur | — | Metrik validasi/uji, kurva 41 titik, `feature_importance` |
+| `POST` | `/predict` | Prediksi risiko pembatalan untuk 1 reservasi secara *real-time* | JSON (27 atribut; `days_in_waiting_list` default `0`) | `request_id`, `probability`, `risk_label`, `is_canceled_prediction` |
+| `POST` | `/predict/bulk` | Prediksi batch CSV (`.csv`, maks. **5 MB**, maks. **10.000 baris**) | Multipart file `.csv` | Ringkasan distribusi risiko, latensi `ms`, & hasil per baris |
 
 ---
 
-## 🧪 Verifikasi Kualitas & Quality Gates (100% Passed)
+## Reproduksibilitas Pipeline Machine Learning
 
-Repositori ini telah melewati seluruh _Quality Gates_ otomatis untuk memastikan kestabilan produksi:
+Dataset mentah (`data/raw/hotel_booking.csv`, sumber: [Kaggle — Hotel Booking Demand](https://www.kaggle.com/datasets/mojtaba142/hotel-booking)) tidak ikut disimpan di Git karena ukurannya. Jika Anda ingin mereproduksi seluruh pipeline dari awal:
 
-```bash
-# 1. Menjalankan 20 Skenario Pengujian Pytest (Backend)
-pytest backend/tests/ -v
-# Hasil: 20 passed in 8.5s (100% PASS)
+```powershell
+# 1. Pra-pemrosesan, eliminasi 8 kolom leakage/PII, & split 70:15:15 berstrata
+python ml/experiments/data_preprocessing.py
 
-# 2. Menjalankan Audit Linter Ruff (Backend & ML Scripts)
-ruff check backend/ ml/
-# Hasil: All checks passed! (0 errors, 0 warnings)
+# 2. Pelatihan 3 model, tuning 41 threshold, evaluasi data uji, & ekspor .cbm
+python ml/experiments/train_benchmark.py
 
-# 3. Menjalankan TypeScript Strict Type-Check (Frontend)
-cd frontend && npm run type-check
-# Hasil: tsc --noEmit (0 errors)
+# 3. Uji logika arah, ketahanan outlier, Brier Score Loss, & ECE
+python ml/experiments/stress_test_model.py
 
-# 4. Menjalankan ESLint (Frontend)
-cd frontend && npm run lint
-# Hasil: No ESLint warnings or errors
-
-# 5. Menjalankan Kompilasi Build Produksi Next.js
-cd frontend && npm run build
-# Hasil: Compiled successfully (Static Pages Ready)
+# 4. (Opsional) Regenerasi grafik statis & tabel CSV di ml/reports/
+#    Memerlukan pustaka tambahan: pip install matplotlib seaborn
+python ml/reports/generate_ml_reports.py
 ```
 
 ---
 
-## 📊 Tolok Ukur Model Machine Learning
+## Hasil Evaluasi Model
 
-Hasil evaluasi objektif pada **Validation Set (17.881 baris)** dan **Held-Out Test Set (17.882 baris)**:
+### 1. Perbandingan Setara pada Validation Set (`17.881` baris, Threshold Seragam `0,50`)
 
-| Model & Filosofi                     | F1-Score (Val) | Recall (Cancel) | Precision  |  ROC-AUC   |   PR-AUC   | Status Seleksi  |
-| ------------------------------------ | :------------: | :-------------: | :--------: | :--------: | :--------: | :-------------: |
-| **Logistic Regression** _(Linear)_   |     75.26%     |     78.10%      |   72.61%   |   0.8957   |   0.8587   |   _Baseline_    |
-| **Random Forest** _(Bagging)_        |     80.57%     |     80.32%      |   80.82%   |   0.9333   |   0.9070   |  _Challenger_   |
-| **CatBoost Classifier** _(Boosting)_ |   **83.27%**   |   **85.04%**    | **81.58%** | **0.9470** | **0.9242** | 🏆 **CHAMPION** |
+| Model & Pendekatan | Penanganan Kategori | F1-Score | Recall | Precision | ROC-AUC | PR-AUC | Waktu Latih | Status |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression (*Linear*) | One-Hot Encoding | 75,26% | 78,10% | 72,61% | 0,8957 | 0,8587 | 2,43 dtk | Baseline |
+| Random Forest (*Bagging*) | One-Hot Encoding | 80,57% | 80,32% | 80,82% | 0,9333 | 0,9070 | 3,63 dtk | Pembanding |
+| **CatBoost Classifier** (*Boosting*) | **Native Categorical** | **82,95%** | **87,03%** | **79,24%** | **0,9469** | **0,9242** | 24,94 dtk | **Terpilih** |
 
-- **Held-Out Test Set Generalization**: Akurasi **87.31%**, F1-Score **83.13%**, Recall **84.36%**, ROC-AUC **0.9473**.
-- **Confusion Matrix (Test Set: 17.882 baris)**:
-  - True Negative (TN): **10.019**
-  - True Positive (TP): **5.593** (Berhasil mendeteksi 84,36% dari 6.630 pembatalan aktual)
-  - False Positive (FP): **1.233**
-  - False Negative (FN): **1.037**
-- **Top 5 Feature Importance**: `lead_time` (21.4%), `country` (18.2%), `deposit_type` (12.8%), `market_segment` (8.7%), `previous_cancellation_rate` (7.9%).
+### 2. Hasil *Threshold Tuning* CatBoost (`0,50` → `0,54`) pada Validation Set
+
+- Pemindaian 41 titik (`0,10–0,90`, langkah `0,02`) menghasilkan ambang batas optimal **`0,54`**:
+  - **F1-Score:** `82,95%` → **`83,26%`** (+0,31 pp)
+  - **Accuracy:** `86,73%` → **`87,32%`**
+  - **Precision:** `79,24%` → **`81,51%`** (*False Positive* turun dari `1.512` → `1.280`)
+  - **Recall:** `87,03%` → **`85,10%`**
+
+### 3. Generalisasi pada Held-Out Test Set (`17.882` baris, Threshold `0,54`)
+
+| Metrik Evaluasi | Nilai | Keterangan |
+| --- | :---: | --- |
+| Accuracy | **87,31%** | Total tebakan benar (`TN + TP = 15.612`) |
+| Precision | **81,94%** | Ketepatan tebakan pembatalan |
+| Recall | **84,36%** | Cakupan deteksi dari `6.630` pembatalan aktual |
+| F1-Score | **83,13%** | Keseimbangan harmonis *precision* & *recall* |
+| ROC-AUC / PR-AUC | **0,9473 / 0,9233** | Kemampuan pemisahan kelas |
+| Log Loss | **0,2879** | Kesalahan probabilitas rendah |
+| Brier Score Loss / ECE | **0,0925 / 4,56%** | Kalibrasi probabilitas baik (`< 0,10` & `< 5%`) |
+| Latensi Inferensi | **0,0031 ms/baris** | Rata-rata waktu prediksi model per data uji |
+
+- **Confusion Matrix (`17.882` baris):** `TN = 10.019`, `FP = 1.233`, `FN = 1.037`, `TP = 5.593`.
+- **Top 5 Fitur Terpenting:** `country` (12,98%), `deposit_type` (12,89%), `previous_cancellation_rate` (10,46%), `market_segment` (8,77%), `lead_time` (8,42%).
+- **Bukti Visual & Tabel Lengkap:** tersedia di folder [`ml/reports/`](ml/reports/).
 
 ---
 
-## 🛡️ Limitasi Model & Protokol Human-in-the-Loop (HITL)
+## Verifikasi Kualitas & Pengujian
 
-1. **Variabel Konfounder Eksternal**: Model dilatih berdasarkan 32 atribut historis saat reservasi dibuat. Model memiliki titik buta terhadap disrupsi eksternal mendadak (cuaca ekstrem, pembatalan penerbangan, diskon mendadak hotel kompetitor, atau keadaan darurat pribadi tamu).
-2. **Data & Concept Drift**: Model memiliki masa guna efektif **3 hingga 6 bulan** dan wajib dilatih ulang (_periodic retraining_) jika terjadi perubahan regulasi pembatalan OTA atau pergeseran tren musiman.
-3. **Prinsip "AI Recommends, Human Decides"**: Sistem bertindak sebagai pendukung keputusan (_Decision Support System_). Sistem dilarang membatalkan kamar secara otomatis tanpa konfirmasi staf hotel.
-4. **Kebijakan Overbooking Terkendali**: Alokasi _overbooking buffer_ dibatasi maksimal **3% - 5% dari kapasitas hotel**, tidak boleh diterapkan 1:1 terhadap angka prediksi risiko tinggi guna mencegah penolakan tamu (_bumping guests_).
+```powershell
+# 1. Pengujian otomatis backend (22 fungsi uji Pytest, log terisolasi di tmp_path)
+python -m pytest backend/tests/ -v
+
+# 2. Linter Python (backend & ml)
+python -m ruff check backend/ ml/
+
+# 3. Pemeriksaan tipe TypeScript & linter ESLint (frontend)
+npm --prefix frontend run type-check
+npm --prefix frontend run lint
+
+# 4. Build produksi Next.js
+npm --prefix frontend run build
+```
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Pytest (`backend/tests/`) | **22/22 Lulus** (6 preprocessing, 5 artefak model, 10 API & guardrail, 1 konkurensi 25 req) |
+| Ruff (`backend/` & `ml/`) | **0 error** (`All checks passed!`) |
+| TypeScript (`tsc --noEmit`) | **0 error** |
+| ESLint (`next lint`) | **0 error, 0 warning** |
 
 ---
 
-## 👥 Tim Pengembang & Hak Cipta
+## Keterbatasan & Protokol *Human-in-the-Loop*
 
-Proyek ini dikembangkan dalam rangka **Project-Based Internship Program 2026** di **PT Vinix Seven Aurum**:
+1. **Cakupan Data Historis:** Model dilatih pada data transaksi 2015–2017 sehingga memerlukan *retraining* dengan data lokal terkini sebelum digunakan di lingkungan produksi.
+2. **Prototipe Tanpa Autentikasi & Integrasi PMS:** Belum mencakup login/RBAC maupun integrasi otomatis ke *Property Management System* hotel.
+3. **Penyimpanan Log Lokal:** Riwayat prediksi dicatat ke berkas CSV lokal (`data/outputs/prediction_logs.csv`); untuk skala produksi disarankan migrasi ke basis data relasional (mis. PostgreSQL).
+4. **Pendukung Keputusan (*AI Recommends, Human Decides*):** Sistem tidak membatalkan reservasi secara otomatis—keputusan tindak lanjut dan batas *overbooking buffer* tetap berada di tangan staf hotel.
 
-- **Muhammad Lutfi Alamsyah** — _Artificial Intelligence Intern_
-- **Maudy Amalia** — _Artificial Intelligence Intern_
+---
 
-Hak Cipta © 2026 **PT Vinix Seven Aurum**. Seluruh Hak Cipta Dilindungi.  
-Dilisensikan di bawah ketentuan [MIT License](LICENSE).
+## Tim Pengembang & Lisensi
+
+Dikembangkan dalam rangka **Program Magang Berbasis Proyek (Kerja Praktek) 2026** di **PT Vinix Seven Aurum (VINIX7)**, Divisi *Artificial Intelligence* — Kelompok 3:
+
+- **Muhammad Lutfi Alamsyah** — Pengembangan Model *Machine Learning* & Aplikasi Web
+- **Maudy Amalia** — Analisis Data & Pengujian Sistem
+
+Hak Cipta © 2026 **PT Vinix Seven Aurum**. Dilisensikan di bawah [MIT License](LICENSE).

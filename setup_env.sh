@@ -4,7 +4,7 @@ set -e
 echo "=== [1/4] Creating Directory Skeleton ==="
 mkdir -p backend/app/api backend/app/schemas backend/app/services backend/app/ml/models/champion backend/tests
 mkdir -p frontend/app frontend/components frontend/lib frontend/types frontend/public
-mkdir -p ml/notebooks ml/experiments ml/reports
+mkdir -p ml/notebooks ml/experiments
 mkdir -p data/raw data/processed data/sample data/outputs
 mkdir -p reports/benchmark
 
@@ -22,9 +22,7 @@ if [ ! -f "data/outputs/prediction_logs.csv" ]; then
 fi
 
 echo "=== [4/4] Running Quality Check (Ruff & Pytest) ==="
-cd backend
-ruff check .
-pytest
-cd ..
+ruff check backend/ ml/
+pytest backend/tests/ -v
 
 echo "=== Stage 1 Setup Completed Successfully! ==="

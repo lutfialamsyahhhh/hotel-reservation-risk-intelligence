@@ -29,18 +29,18 @@ import { getBenchmark } from "@/lib/api";
 import { BenchmarkResponse } from "@/types";
 
 const FEATURE_IMPORTANCE_DATA = [
-  { name: "lead_time", importance: 21.4 },
-  { name: "country", importance: 18.2 },
-  { name: "deposit_type", importance: 12.8 },
-  { name: "market_segment", importance: 8.7 },
-  { name: "previous_cancellation_rate", importance: 7.9 },
-  { name: "adr", importance: 6.5 },
-  { name: "total_of_special_requests", importance: 5.4 },
-  { name: "arrival_week_number", importance: 4.3 },
-  { name: "customer_type", importance: 3.8 },
-  { name: "total_stay_nights", importance: 3.1 },
-  { name: "required_car_parking_spaces", importance: 2.7 },
-  { name: "assigned_room_type", importance: 2.1 },
+  { name: "country", importance: 12.98 },
+  { name: "deposit_type", importance: 12.89 },
+  { name: "previous_cancellation_rate", importance: 10.46 },
+  { name: "market_segment", importance: 8.77 },
+  { name: "lead_time", importance: 8.42 },
+  { name: "required_car_parking_spaces", importance: 8.25 },
+  { name: "arrival_year", importance: 5.26 },
+  { name: "customer_type", importance: 5.18 },
+  { name: "total_of_special_requests", importance: 4.67 },
+  { name: "adr", importance: 3.81 },
+  { name: "arrival_week_number", importance: 2.78 },
+  { name: "total_stay_nights", importance: 2.21 },
 ];
 
 export const BenchmarkTab: React.FC = () => {
@@ -89,46 +89,62 @@ export const BenchmarkTab: React.FC = () => {
     );
   }
 
+  const lrModel = data.models.find((m) => m.name === "Logistic Regression");
+  const rfModel = data.models.find((m) => m.name === "Random Forest");
+  const cbModel = data.models.find((m) => m.name === data.champion) || data.models.find((m) => m.name === "CatBoost");
+
+  const lrMetrics = lrModel?.metrics_val;
+  const rfMetrics = rfModel?.metrics_val;
+  const cbMetrics = cbModel?.metrics_val_optimal ?? cbModel?.metrics_val;
+  const optimalCutoff = cbModel?.optimal_threshold ?? cbMetrics?.threshold ?? 0.54;
+
   const comparisonData = [
     {
       metric: "F1-Score",
-      "Logistic Regression": 0.7526,
-      "Random Forest": 0.8057,
-      CatBoost: 0.8327,
+      "Logistic Regression": lrMetrics?.f1_score ?? 0,
+      "Random Forest": rfMetrics?.f1_score ?? 0,
+      CatBoost: cbMetrics?.f1_score ?? 0,
     },
     {
       metric: "Recall (Cancel)",
-      "Logistic Regression": 0.781,
-      "Random Forest": 0.8032,
-      CatBoost: 0.8504,
+      "Logistic Regression": lrMetrics?.recall ?? 0,
+      "Random Forest": rfMetrics?.recall ?? 0,
+      CatBoost: cbMetrics?.recall ?? 0,
     },
     {
       metric: "Precision",
-      "Logistic Regression": 0.7261,
-      "Random Forest": 0.8082,
-      CatBoost: 0.8158,
+      "Logistic Regression": lrMetrics?.precision ?? 0,
+      "Random Forest": rfMetrics?.precision ?? 0,
+      CatBoost: cbMetrics?.precision ?? 0,
     },
     {
       metric: "ROC-AUC",
-      "Logistic Regression": 0.8957,
-      "Random Forest": 0.9333,
-      CatBoost: 0.947,
+      "Logistic Regression": lrMetrics?.roc_auc ?? 0,
+      "Random Forest": rfMetrics?.roc_auc ?? 0,
+      CatBoost: cbMetrics?.roc_auc ?? 0,
     },
     {
       metric: "PR-AUC",
-      "Logistic Regression": 0.8587,
-      "Random Forest": 0.907,
-      CatBoost: 0.9242,
+      "Logistic Regression": lrMetrics?.pr_auc ?? 0,
+      "Random Forest": rfMetrics?.pr_auc ?? 0,
+      CatBoost: cbMetrics?.pr_auc ?? 0,
     },
   ];
 
-  const cm = {
-    tn: 10011,
-    fp: 1237,
-    fn: 1048,
-    tp: 5586,
-    total: 17882,
+  const cmSource = cbModel?.metrics_test?.confusion_matrix ?? {
+    tn: 10019,
+    fp: 1233,
+    fn: 1037,
+    tp: 5593,
   };
+  const cm = {
+    ...cmSource,
+    total: cmSource.tn + cmSource.fp + cmSource.fn + cmSource.tp,
+  };
+  const featureImportanceData =
+    data.feature_importance && data.feature_importance.length > 0
+      ? data.feature_importance
+      : FEATURE_IMPORTANCE_DATA;
 
   return (
     <div className="space-y-8 pb-16">
@@ -180,60 +196,77 @@ export const BenchmarkTab: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
-              <tr className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                <td className="py-3.5 px-4 font-sans font-medium text-slate-800 dark:text-slate-200">
-                  Logistic Regression <span className="text-xs text-slate-400 block">Linear Baseline</span>
-                </td>
-                <td className="py-3.5 px-4">75.26%</td>
-                <td className="py-3.5 px-4">78.10%</td>
-                <td className="py-3.5 px-4">72.61%</td>
-                <td className="py-3.5 px-4">0.8957</td>
-                <td className="py-3.5 px-4">0.8587</td>
-                <td className="py-3.5 px-4">2.43s</td>
-                <td className="py-3.5 px-4 font-sans">
-                  <span className="inline-flex rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs text-slate-600 dark:text-slate-400">
-                    Baseline
-                  </span>
-                </td>
-              </tr>
+              {data.models.map((model) => {
+                const isChampion = model.name === data.champion;
+                const metrics = model.metrics_val_optimal ?? model.metrics_val;
+                if (!metrics) return null;
 
-              <tr className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                <td className="py-3.5 px-4 font-sans font-medium text-slate-800 dark:text-slate-200">
-                  Random Forest <span className="text-xs text-slate-400 block">Bagging Ensemble</span>
-                </td>
-                <td className="py-3.5 px-4">80.57%</td>
-                <td className="py-3.5 px-4">80.32%</td>
-                <td className="py-3.5 px-4">80.82%</td>
-                <td className="py-3.5 px-4">0.9333</td>
-                <td className="py-3.5 px-4">0.9070</td>
-                <td className="py-3.5 px-4">3.63s</td>
-                <td className="py-3.5 px-4 font-sans">
-                  <span className="inline-flex rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs text-slate-600 dark:text-slate-400">
-                    Challenger
-                  </span>
-                </td>
-              </tr>
+                const statusLabel = isChampion
+                  ? "Champion"
+                  : model.name === "Logistic Regression"
+                    ? "Baseline"
+                    : "Challenger";
 
-              <tr className="bg-blue-50/40 dark:bg-blue-950/30 border-l-4 border-blue-600 dark:border-blue-500 font-semibold text-slate-900 dark:text-white">
-                <td className="py-3.5 px-4 font-sans text-blue-900 dark:text-blue-300">
-                  CatBoost (Optimal 0.54)
-                  <span className="text-xs text-blue-600 dark:text-blue-400 block font-normal">
-                    Boosting Champion
-                  </span>
-                </td>
-                <td className="py-3.5 px-4 text-blue-700 dark:text-blue-400 font-bold">83.27%</td>
-                <td className="py-3.5 px-4 text-blue-700 dark:text-blue-400 font-bold">85.04%</td>
-                <td className="py-3.5 px-4 text-blue-700 dark:text-blue-400 font-bold">81.58%</td>
-                <td className="py-3.5 px-4 text-blue-700 dark:text-blue-400 font-bold">0.9470</td>
-                <td className="py-3.5 px-4 text-blue-700 dark:text-blue-400 font-bold">0.9242</td>
-                <td className="py-3.5 px-4">24.94s</td>
-                <td className="py-3.5 px-4 font-sans">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                    <CheckCircle2 className="h-3 w-3" />
-                    Champion
-                  </span>
-                </td>
-              </tr>
+                return (
+                  <tr
+                    key={model.name}
+                    className={
+                      isChampion
+                        ? "bg-blue-50/40 dark:bg-blue-950/30 border-l-4 border-blue-600 dark:border-blue-500 font-semibold text-slate-900 dark:text-white"
+                        : "hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors"
+                    }
+                  >
+                    <td
+                      className={
+                        isChampion
+                          ? "py-3.5 px-4 font-sans text-blue-900 dark:text-blue-300"
+                          : "py-3.5 px-4 font-sans font-medium text-slate-800 dark:text-slate-200"
+                      }
+                    >
+                      {isChampion
+                        ? `${model.name} (Optimal ${optimalCutoff.toFixed(2)})`
+                        : model.name}
+                      <span
+                        className={
+                          isChampion
+                            ? "text-xs text-blue-600 dark:text-blue-400 block font-normal"
+                            : "text-xs text-slate-400 block"
+                        }
+                      >
+                        {model.type}
+                      </span>
+                    </td>
+                    <td className={`py-3.5 px-4 ${isChampion ? "text-blue-700 dark:text-blue-400 font-bold" : ""}`}>
+                      {(metrics.f1_score * 100).toFixed(2)}%
+                    </td>
+                    <td className={`py-3.5 px-4 ${isChampion ? "text-blue-700 dark:text-blue-400 font-bold" : ""}`}>
+                      {(metrics.recall * 100).toFixed(2)}%
+                    </td>
+                    <td className={`py-3.5 px-4 ${isChampion ? "text-blue-700 dark:text-blue-400 font-bold" : ""}`}>
+                      {(metrics.precision * 100).toFixed(2)}%
+                    </td>
+                    <td className={`py-3.5 px-4 ${isChampion ? "text-blue-700 dark:text-blue-400 font-bold" : ""}`}>
+                      {metrics.roc_auc.toFixed(4)}
+                    </td>
+                    <td className={`py-3.5 px-4 ${isChampion ? "text-blue-700 dark:text-blue-400 font-bold" : ""}`}>
+                      {metrics.pr_auc.toFixed(4)}
+                    </td>
+                    <td className="py-3.5 px-4">{model.training_time_sec.toFixed(2)}s</td>
+                    <td className="py-3.5 px-4 font-sans">
+                      {isChampion ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                          <CheckCircle2 className="h-3 w-3" />
+                          {statusLabel}
+                        </span>
+                      ) : (
+                        <span className="inline-flex rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs text-slate-600 dark:text-slate-400">
+                          {statusLabel}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -279,7 +312,7 @@ export const BenchmarkTab: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={data.threshold_scan_results}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                margin={{ top: 22, right: 10, left: -20, bottom: 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
                 <XAxis
@@ -291,11 +324,11 @@ export const BenchmarkTab: React.FC = () => {
                 <Tooltip content={<CustomChartTooltip />} />
                 <Legend wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }} />
                 <ReferenceLine
-                  x={0.54}
+                  x={optimalCutoff}
                   stroke="#ef4444"
                   strokeDasharray="4 4"
                   label={{
-                    value: "Cutoff 0.54",
+                    value: `Cutoff ${optimalCutoff.toFixed(2)}`,
                     fill: "#ef4444",
                     fontSize: 11,
                     position: "top",
@@ -338,7 +371,7 @@ export const BenchmarkTab: React.FC = () => {
           <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <Grid className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Confusion Matrix (Test Set: 17.882 Baris)
+              Confusion Matrix (Test Set: {cm.total.toLocaleString("id-ID")} Baris)
             </h3>
           </div>
 
@@ -406,8 +439,8 @@ export const BenchmarkTab: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 layout="vertical"
-                data={FEATURE_IMPORTANCE_DATA}
-                margin={{ top: 5, right: 20, left: 60, bottom: 5 }}
+                data={featureImportanceData}
+                margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
                 <XAxis type="number" tick={{ fontSize: 11, fill: "#94a3b8" }} unit="%" />
@@ -415,11 +448,11 @@ export const BenchmarkTab: React.FC = () => {
                   type="category"
                   dataKey="name"
                   tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  width={90}
+                  width={150}
                 />
                 <Tooltip content={<CustomChartTooltip unit="%" />} />
                 <Bar dataKey="importance" fill="#3b82f6" radius={[0, 4, 4, 0]}>
-                  {FEATURE_IMPORTANCE_DATA.map((entry, index) => (
+                  {featureImportanceData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
                       fill={index === 0 ? "#2563eb" : index < 3 ? "#3b82f6" : "#60a5fa"}

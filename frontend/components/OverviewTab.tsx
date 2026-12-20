@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -16,17 +16,46 @@ import {
 } from "lucide-react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { CustomChartTooltip } from "@/components/CustomChartTooltip";
+import { getBenchmark } from "@/lib/api";
 
 interface OverviewTabProps {
   onNavigateTab: (tab: "overview" | "benchmark" | "single" | "bulk") => void;
 }
 
 const CLASS_DISTRIBUTION = [
-  { name: "Tidak Dibatalkan (Class 0)", value: 74986, color: "#10b981" },
-  { name: "Dibatalkan (Class 1)", value: 44224, color: "#ef4444" },
+  { name: "Tidak Dibatalkan (Class 0)", value: 75011, color: "#10b981" },
+  { name: "Dibatalkan (Class 1)", value: 44199, color: "#ef4444" },
 ];
 
 export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
+  const [championStats, setChampionStats] = useState({
+    threshold: 0.54,
+    f1Score: 0.8326,
+    recall: 0.851,
+  });
+
+  useEffect(() => {
+    let active = true;
+    getBenchmark()
+      .then((res) => {
+        if (!active) return;
+        const cb = res.models.find((m) => m.name === res.champion) || res.models[2];
+        const m = cb?.metrics_val_optimal ?? cb?.metrics_val;
+        if (m) {
+          setChampionStats({
+            threshold: cb?.optimal_threshold ?? m.threshold,
+            f1Score: m.f1_score,
+            recall: m.recall,
+          });
+        }
+      })
+      .catch(() => {
+        // Fallback ke metrik aktual artefak model saat backend offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <div className="space-y-10 pb-16">
       {/* Hero Section (Luxury Gradient) */}
@@ -94,7 +123,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
           <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             CatBoost GPU
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Native Binary (.cbm · 3.87 MB)</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Native Binary (.cbm · 3.97 MB)</p>
         </div>
 
         <div className="enterprise-card">
@@ -106,8 +135,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
               <TrendingUp className="h-5 w-5" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">0.54</div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">F1-Score 83.27% · Recall 85.04%</p>
+          <div className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            {championStats.threshold.toFixed(2)}
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            F1-Score {(championStats.f1Score * 100).toFixed(2)}% · Recall {(championStats.recall * 100).toFixed(2)}%
+          </p>
         </div>
 
         <div className="enterprise-card">
@@ -120,7 +153,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">37.08%</div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">44.224 Batal vs 74.986 Aman</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">44.199 Batal vs 75.011 Aman</p>
         </div>
       </section>
 
@@ -183,7 +216,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">Tata Kelola Pipeline & Dampak SDG 8</h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Arsitektur prediktif dibangun dengan standar keamanan *zero-leakage* dan etika data.
+              Arsitektur prediktif dibangun dengan standar keamanan <em>zero-leakage</em> dan etika data.
             </p>
           </div>
 
@@ -194,7 +227,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
                 <span>Strict Zero-Leakage</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                8 kolom status pasca-kejadian (`reservation_status`, `name`, `email`, dll) telah dieliminasi.
+                8 kolom status pasca-kejadian (<code className="font-mono text-[11px]">reservation_status</code>, <code className="font-mono text-[11px]">name</code>, <code className="font-mono text-[11px]">email</code>, dll) telah dieliminasi.
               </p>
             </div>
 
@@ -204,7 +237,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
                 <span>Thread-Safe Ingestion</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Pencatatan riwayat prediksi diamankan dengan `asyncio.Lock()` per event loop mencegah race condition.
+                Pencatatan riwayat prediksi diamankan dengan <code className="font-mono text-[11px]">asyncio.Lock()</code> per event loop mencegah race condition.
               </p>
             </div>
 
@@ -214,7 +247,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
                 <span>Kontribusi Nyata terhadap SDG 8 (Pekerjaan Layak & Pertumbuhan Ekonomi)</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Mencegah *overbooking* kacau dan mengurangi beban stres staf *front desk*, sekaligus memungkinkan hotel menerapkan kebijakan deposit terarah untuk melindungi pendapatan tahunan.
+                Mencegah <em>overbooking</em> kacau dan mengurangi beban stres staf <em>front desk</em>, sekaligus memungkinkan hotel menerapkan kebijakan deposit terarah untuk melindungi pendapatan tahunan.
               </p>
             </div>
           </div>

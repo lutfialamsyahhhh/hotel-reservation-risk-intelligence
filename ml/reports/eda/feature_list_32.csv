@@ -1,0 +1,33 @@
+No,Nama_Fitur,Tipe_Fitur,Asal_Fitur
+1,lead_time,Numerik,Atribut Asli
+2,arrival_year,Numerik,Normalisasi Tanggal
+3,arrival_month_num,Numerik,Normalisasi Tanggal
+4,arrival_week_number,Numerik,Normalisasi Tanggal
+5,arrival_day,Numerik,Normalisasi Tanggal
+6,stays_in_weekend_nights,Numerik,Atribut Asli
+7,stays_in_week_nights,Numerik,Atribut Asli
+8,total_stay_nights,Numerik,Fitur Turunan Baru
+9,adults,Numerik,Atribut Asli
+10,children,Numerik,Atribut Asli
+11,babies,Numerik,Atribut Asli
+12,total_guests,Numerik,Fitur Turunan Baru
+13,is_repeated_guest,Numerik,Atribut Asli
+14,previous_cancellations,Numerik,Atribut Asli
+15,previous_bookings_not_canceled,Numerik,Atribut Asli
+16,previous_booking_activity,Numerik,Fitur Turunan Baru
+17,previous_cancellation_rate,Numerik,Fitur Turunan Baru
+18,booking_changes,Numerik,Atribut Asli
+19,days_in_waiting_list,Numerik,Atribut Asli
+20,adr,Numerik,Atribut Asli
+21,required_car_parking_spaces,Numerik,Atribut Asli
+22,total_of_special_requests,Numerik,Atribut Asli
+23,is_weekend_arrival,Numerik,Fitur Turunan Baru
+24,hotel,Kategorikal,Atribut Asli
+25,meal,Kategorikal,Atribut Asli
+26,country,Kategorikal,Atribut Asli
+27,market_segment,Kategorikal,Atribut Asli
+28,distribution_channel,Kategorikal,Atribut Asli
+29,reserved_room_type,Kategorikal,Atribut Asli
+30,assigned_room_type,Kategorikal,Atribut Asli
+31,deposit_type,Kategorikal,Atribut Asli
+32,customer_type,Kategorikal,Atribut Asli

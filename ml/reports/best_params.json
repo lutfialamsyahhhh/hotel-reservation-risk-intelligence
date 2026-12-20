@@ -1,0 +1,33 @@
+{
+  "generated_at_utc": "2026-12-20T01:18:59.843948+00:00",
+  "champion_model": "CatBoostClassifier",
+  "model_version": "1.0.0",
+  "artifact_path": "backend/app/ml/models/champion/catboost_model.cbm",
+  "artifact_size_mib_binary": 3.97,
+  "optimal_threshold": 0.54,
+  "risk_thresholds": {
+    "low_upper": 0.35,
+    "medium_upper": 0.54
+  },
+  "hyperparameters_from_cbm": {
+    "iterations": 800,
+    "learning_rate": 0.08,
+    "depth": 6,
+    "loss_function": "Logloss",
+    "eval_metric": "F1",
+    "auto_class_weights": "Balanced",
+    "random_seed": 42,
+    "early_stopping_rounds": 50,
+    "task_type": "GPU",
+    "tree_count_fitted": 721
+  },
+  "test_set_highlights": {
+    "rows": 17882,
+    "f1_score": 0.8313,
+    "roc_auc": 0.9473,
+    "pr_auc": 0.9233,
+    "log_loss": 0.2879,
+    "brier_score_loss": 0.0925,
+    "ece_pct": 4.56
+  }
+}

@@ -1,0 +1,33 @@
+======================================================================
+CLASSIFICATION REPORT — CATBOOST CLASSIFIER (DATA VALIDASI)
+======================================================================
+Dataset Split : Validation Set (17.881 baris, 15% stratified, seed=42)
+
+[A] AMBANG BATAS BAWAAN (Threshold = 0.50)
+----------------------------------------------------------------------
+                 precision    recall  f1-score   support
+
+Tidak Batal (0)     0.9189    0.8656    0.8914     11251
+      Batal (1)     0.7924    0.8703    0.8295      6630
+
+       accuracy                         0.8673     17881
+      macro avg     0.8556    0.8679    0.8605     17881
+   weighted avg     0.8720    0.8673    0.8685     17881
+
+Confusion Matrix (0.50): [9739, 1512, 860, 5770]
+
+[B] AMBANG BATAS OPTIMAL (Threshold = 0.54)
+----------------------------------------------------------------------
+                 precision    recall  f1-score   support
+
+Tidak Batal (0)     0.9098    0.8862    0.8979     11251
+      Batal (1)     0.8151    0.8510    0.8326      6630
+
+       accuracy                         0.8732     17881
+      macro avg     0.8625    0.8686    0.8653     17881
+   weighted avg     0.8747    0.8732    0.8737     17881
+
+Confusion Matrix (0.54): [9971, 1280, 988, 5642]
+Log Loss (Val)         : 0.2905
+Brier Score Loss (Val) : 0.0934 (eksak: 0.093388)
+======================================================================

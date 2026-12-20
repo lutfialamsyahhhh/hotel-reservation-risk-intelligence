@@ -62,7 +62,9 @@ export default function Home() {
         {activeTab === "overview" && <OverviewTab onNavigateTab={setActiveTab} />}
         {activeTab === "benchmark" && <BenchmarkTab />}
         {activeTab === "single" && <SinglePredictionTab />}
-        {activeTab === "bulk" && <BulkPredictionTab />}
+        {activeTab === "bulk" && (
+          <BulkPredictionTab optimalThreshold={health?.optimal_threshold ?? 0.54} />
+        )}
       </main>
 
       {/* Professional Multi-Column Enterprise Footer */}

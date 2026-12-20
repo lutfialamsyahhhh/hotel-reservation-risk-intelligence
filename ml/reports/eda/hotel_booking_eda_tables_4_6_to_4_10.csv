@@ -1,0 +1,23 @@
+Tabel,Kategori,Total_Reservasi,Proporsi_Data_Pct,Jumlah_Batal,Persentase_Batal_Pct
+Tabel 4.6 - Tipe Hotel,City Hotel,79163,66.41,33079,41.79
+Tabel 4.6 - Tipe Hotel,Resort Hotel,40047,33.59,11120,27.77
+Tabel 4.7 - Lead Time,0-30 hari,38580,32.36,7168,18.58
+Tabel 4.7 - Lead Time,31-90 hari,29529,24.77,11141,37.73
+Tabel 4.7 - Lead Time,91-180 hari,26420,22.16,11819,44.74
+Tabel 4.7 - Lead Time,181-365 hari,21534,18.06,11942,55.46
+Tabel 4.7 - Lead Time,> 365 hari,3147,2.64,2129,67.65
+Tabel 4.8 - Deposit Type,No Deposit,104461,87.63,29669,28.4
+Tabel 4.8 - Deposit Type,Non Refund,14587,12.24,14494,99.36
+Tabel 4.8 - Deposit Type,Refundable,162,0.14,36,22.22
+Tabel 4.9 - Special Requests,0 permintaan,70201,58.89,33534,47.77
+Tabel 4.9 - Special Requests,1 permintaan,33183,27.84,7316,22.05
+Tabel 4.9 - Special Requests,2 permintaan,12952,10.86,2866,22.13
+Tabel 4.9 - Special Requests,>= 3 permintaan,2874,2.41,483,16.81
+Tabel 4.10 - Market Segment,Online TA,56408,47.32,20735,36.76
+Tabel 4.10 - Market Segment,Offline TA/TO,24182,20.29,8302,34.33
+Tabel 4.10 - Market Segment,Groups,19791,16.6,12094,61.11
+Tabel 4.10 - Market Segment,Direct,12582,10.55,1934,15.37
+Tabel 4.10 - Market Segment,Corporate,5282,4.43,991,18.76
+Tabel 4.10 - Market Segment,Complementary,728,0.61,89,12.23
+Tabel 4.10 - Market Segment,Aviation,235,0.2,52,22.13
+Tabel 4.10 - Market Segment,Undefined,2,0.0,2,100.0

@@ -53,6 +53,8 @@ async def get_model_benchmark():
     try:
         with open(BENCHMARK_REPORT_PATH, encoding="utf-8") as f:
             data = json.load(f)
+        if "feature_importance" not in data and model_service.is_loaded:
+            data["feature_importance"] = model_service.get_feature_importance(top_n=12)
         return data
     except Exception as e:
         logger.error("Error reading benchmark results: %s", e)
@@ -157,6 +159,8 @@ async def predict_bulk_bookings(file: UploadFile = File(...)):
         )
 
         return bulk_response
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.error("Bulk prediction processing failed: %s", e)
         raise HTTPException(status_code=500, detail=f"Bulk processing error: {e!s}") from e

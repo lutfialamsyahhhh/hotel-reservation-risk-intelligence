@@ -1,6 +1,8 @@
 """Thread-safe asynchronous prediction logging service using asyncio.Lock."""
 
 import asyncio
+import csv
+import io
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,6 +14,14 @@ logger = logging.getLogger("logging_service")
 ROOT_DIR = Path(__file__).resolve().parents[3]
 LOG_FILE_PATH = ROOT_DIR / "data" / "outputs" / "prediction_logs.csv"
 CSV_HEADER = "timestamp,request_id,row_id,probability,risk_label,model_name,model_version,status\n"
+
+
+def _format_csv_rows(rows: list[list[Any]]) -> str:
+    """Serialize log rows with standard CSV escaping."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerows(rows)
+    return buffer.getvalue()
 
 
 class AsyncPredictionLogger:
@@ -50,13 +60,10 @@ class AsyncPredictionLogger:
             with open(self._log_path, "w", encoding="utf-8") as f:
                 f.write(CSV_HEADER)
 
-    def _sync_append_line(self, line: str) -> None:
+    def _sync_append_text(self, text: str) -> None:
+        self.ensure_log_file()
         with open(self._log_path, "a", encoding="utf-8") as f:
-            f.write(line)
-
-    def _sync_append_lines(self, lines: list[str]) -> None:
-        with open(self._log_path, "a", encoding="utf-8") as f:
-            f.writelines(lines)
+            f.write(text)
 
     async def log_single_prediction(
         self,
@@ -70,13 +77,20 @@ class AsyncPredictionLogger:
     ) -> None:
         """Append a single prediction log entry inside critical section."""
         ts = datetime.now(timezone.utc).isoformat()
-        line = (
-            f"{ts},{request_id},{row_id},{probability:.4f},"
-            f"{risk_label},{model_name},{model_version},{status}\n"
-        )
+        row = [
+            ts,
+            request_id,
+            row_id,
+            f"{probability:.4f}",
+            risk_label,
+            model_name,
+            model_version,
+            status,
+        ]
+        payload = _format_csv_rows([row])
 
         async with self.get_lock():
-            await asyncio.to_thread(self._sync_append_line, line)
+            await asyncio.to_thread(self._sync_append_text, payload)
 
     async def log_bulk_predictions(
         self,
@@ -88,19 +102,19 @@ class AsyncPredictionLogger:
     ) -> None:
         """Append multiple prediction logs in a single thread-safe batch operation."""
         ts = datetime.now(timezone.utc).isoformat()
-        lines = []
+        rows: list[list[Any]] = []
         for item in batch_results:
             row_id = item.get("row_id", 1)
             prob = item.get("probability", 0.0)
             risk = item.get("risk_label", "Unknown")
-            lines.append(
-                f"{ts},{request_id},{row_id},{prob:.4f},"
-                f"{risk},{model_name},{model_version},{status}\n"
+            rows.append(
+                [ts, request_id, row_id, f"{prob:.4f}", risk, model_name, model_version, status]
             )
 
-        if lines:
+        if rows:
+            payload = _format_csv_rows(rows)
             async with self.get_lock():
-                await asyncio.to_thread(self._sync_append_lines, lines)
+                await asyncio.to_thread(self._sync_append_text, payload)
 
 
 prediction_logger = AsyncPredictionLogger()

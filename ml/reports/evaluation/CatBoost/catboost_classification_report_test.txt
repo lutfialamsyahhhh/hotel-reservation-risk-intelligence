@@ -1,0 +1,29 @@
+======================================================================
+CLASSIFICATION REPORT — CATBOOST CLASSIFIER (DATA UJI / HELD-OUT TEST)
+======================================================================
+Model Artifact   : backend/app/ml/models/champion/catboost_model.cbm
+Task Type        : GPU (Trees fitted: 721)
+Dataset Split    : Test Set (17.882 baris, 15% stratified, seed=42)
+Threshold Aktif  : 0.54
+----------------------------------------------------------------------
+                 precision    recall  f1-score   support
+
+Tidak Batal (0)     0.9062    0.8904    0.8982     11252
+      Batal (1)     0.8194    0.8436    0.8313      6630
+
+       accuracy                         0.8731     17882
+      macro avg     0.8628    0.8670    0.8648     17882
+   weighted avg     0.8740    0.8731    0.8734     17882
+
+----------------------------------------------------------------------
+Confusion Matrix : TN=10,019 | FP=1,233 | FN=1,037 | TP=5,593
+Accuracy         : 0.8731 (87.31%)
+Precision        : 0.8194 (81.94%)
+Recall           : 0.8436 (84.36%)
+F1-Score         : 0.8313 (83.13%)
+ROC-AUC          : 0.9473
+PR-AUC           : 0.9233
+Log Loss         : 0.2879
+Brier Score Loss : 0.0925 (eksak: 0.092544)
+Latency (Tersimpan): 0.0031 ms/baris
+======================================================================

@@ -9,9 +9,19 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.services.logging_service import LOG_FILE_PATH
+from app.services.logging_service import CSV_HEADER, prediction_logger
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def isolated_prediction_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Isolate test prediction logs from production data/outputs/prediction_logs.csv."""
+    tmp_log = tmp_path / "prediction_logs.csv"
+    tmp_log.write_text(CSV_HEADER, encoding="utf-8")
+    monkeypatch.setattr(prediction_logger, "_log_path", tmp_log)
+    monkeypatch.setattr("app.api.endpoints.LOG_FILE_PATH", tmp_log)
+    return tmp_log
 
 SAMPLE_VALID_PAYLOAD = {
     "hotel": "City Hotel",
@@ -64,6 +74,8 @@ def test_benchmark_endpoint():
     assert "CatBoost" in model_names
     assert "Random Forest" in model_names
     assert "Logistic Regression" in model_names
+    assert "feature_importance" in data
+    assert len(data["feature_importance"]) == 12
 
 
 def test_single_prediction_valid():
@@ -87,6 +99,18 @@ def test_single_prediction_invalid_payload():
 
     response = client.post("/predict", json=invalid_payload)
     assert response.status_code == 422
+
+
+def test_single_prediction_invalid_month_and_date():
+    """Verify 422 error is returned for invalid month names or impossible calendar dates."""
+    bad_month = SAMPLE_VALID_PAYLOAD.copy()
+    bad_month["arrival_date_month"] = "BulanSalah"
+    assert client.post("/predict", json=bad_month).status_code == 422
+
+    bad_date = SAMPLE_VALID_PAYLOAD.copy()
+    bad_date["arrival_date_month"] = "February"
+    bad_date["arrival_date_day_of_month"] = 31
+    assert client.post("/predict", json=bad_date).status_code == 422
 
 
 def test_bulk_prediction_valid_file():
@@ -157,10 +181,20 @@ def test_bulk_prediction_exceeds_10000_rows():
     assert "10.000 baris" in response.json()["detail"]
 
 
+def test_bulk_prediction_missing_required_columns():
+    """Verify backend rejects CSV missing required columns with HTTP 400 instead of 500."""
+    csv_content = "foo,bar\n1,2\n"
+    files = {"file": ("wrong_schema.csv", io.BytesIO(csv_content.encode("utf-8")), "text/csv")}
+
+    response = client.post("/predict/bulk", files=files)
+    assert response.status_code == 400
+    assert "Kolom wajib" in response.json()["detail"]
+
+
 @pytest.mark.asyncio
-async def test_concurrent_logging_integrity():
+async def test_concurrent_logging_integrity(isolated_prediction_log: Path):
     """Verify 25 simultaneous concurrent prediction requests succeed without log file corruption."""
-    log_path = Path(LOG_FILE_PATH)
+    log_path = isolated_prediction_log
 
     # Record initial line count
     initial_lines = 0

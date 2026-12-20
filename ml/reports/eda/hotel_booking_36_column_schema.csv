@@ -1,0 +1,37 @@
+No,Nama_Kolom,Tipe_Pandas,Peran_dalam_Model,Jumlah_Kosong,Persentase_Kosong_Pct
+1,hotel,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+2,is_canceled,int64,Target Prediksi (1 Kolom),0,0.0
+3,lead_time,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+4,arrival_date_year,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+5,arrival_date_month,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+6,arrival_date_week_number,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+7,arrival_date_day_of_month,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+8,stays_in_weekend_nights,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+9,stays_in_week_nights,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+10,adults,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+11,children,float64,Atribut Masukan Dasar - Numerik (17 Kolom),4,0.0034
+12,babies,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+13,meal,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+14,country,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),488,0.4087
+15,market_segment,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+16,distribution_channel,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+17,is_repeated_guest,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+18,previous_cancellations,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+19,previous_bookings_not_canceled,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+20,reserved_room_type,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+21,assigned_room_type,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+22,booking_changes,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+23,deposit_type,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+24,agent,float64,Disisihkan / Dihapus (8 Kolom),16340,13.6862
+25,company,float64,Disisihkan / Dihapus (8 Kolom),112593,94.3069
+26,days_in_waiting_list,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+27,customer_type,str,Atribut Masukan Dasar - Kategorikal/Teks (10 Kolom),0,0.0
+28,adr,float64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+29,required_car_parking_spaces,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+30,total_of_special_requests,int64,Atribut Masukan Dasar - Numerik (17 Kolom),0,0.0
+31,reservation_status,str,Disisihkan / Dihapus (8 Kolom),0,0.0
+32,reservation_status_date,str,Disisihkan / Dihapus (8 Kolom),0,0.0
+33,name,str,Disisihkan / Dihapus (8 Kolom),0,0.0
+34,email,str,Disisihkan / Dihapus (8 Kolom),0,0.0
+35,phone-number,str,Disisihkan / Dihapus (8 Kolom),0,0.0
+36,credit_card,str,Disisihkan / Dihapus (8 Kolom),0,0.0

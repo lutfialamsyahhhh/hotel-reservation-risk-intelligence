@@ -1,8 +1,24 @@
 """Pydantic schemas for single and bulk hotel booking cancellation predictions."""
 
+from datetime import date
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+VALID_MONTH_NUMS = {
+    "January": 1,
+    "February": 2,
+    "March": 3,
+    "April": 4,
+    "May": 5,
+    "June": 6,
+    "July": 7,
+    "August": 8,
+    "September": 9,
+    "October": 10,
+    "November": 11,
+    "December": 12,
+}
 
 
 class SingleBookingInput(BaseModel):
@@ -36,6 +52,16 @@ class SingleBookingInput(BaseModel):
     required_car_parking_spaces: int = Field(0, ge=0, description="Parking spaces needed")
     total_of_special_requests: int = Field(0, ge=0, description="Special requests count")
 
+    @field_validator("arrival_date_month")
+    @classmethod
+    def validate_arrival_month(cls, v: str) -> str:
+        normalized = v.strip().capitalize() if isinstance(v, str) else ""
+        if normalized not in VALID_MONTH_NUMS:
+            raise ValueError(
+                "arrival_date_month harus berupa nama bulan bahasa Inggris (January - December)"
+            )
+        return normalized
+
     @field_validator("country")
     @classmethod
     def sanitize_country(cls, v: str) -> str:
@@ -53,6 +79,18 @@ class SingleBookingInput(BaseModel):
     @classmethod
     def sanitize_categorical_strings(cls, v: str) -> str:
         return v.strip() if isinstance(v, str) and v.strip() else "Unknown"
+
+    @model_validator(mode="after")
+    def validate_calendar_date(self) -> "SingleBookingInput":
+        month_num = VALID_MONTH_NUMS[self.arrival_date_month]
+        try:
+            date(self.arrival_date_year, month_num, self.arrival_date_day_of_month)
+        except ValueError as exc:
+            raise ValueError(
+                f"Tanggal kedatangan tidak valid: {self.arrival_date_day_of_month} "
+                f"{self.arrival_date_month} {self.arrival_date_year}"
+            ) from exc
+        return self
 
 
 class PredictionResponse(BaseModel):

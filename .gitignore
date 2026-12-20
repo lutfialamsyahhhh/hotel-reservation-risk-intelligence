@@ -24,6 +24,7 @@ node_modules/
 .next/
 out/
 build/
+*.tsbuildinfo
 .DS_Store
 *.pem
 npm-debug.log*
@@ -45,7 +46,9 @@ data/processed/*.csv
 data/outputs/prediction_logs.csv
 !data/outputs/.gitkeep
 
-# Model Artifacts (Ignore arbitrary/temporary cbm models, but KEEP Champion Model)
+# Model Artifacts & CatBoost Training Logs
 *.cbm
 !backend/app/ml/models/champion/catboost_model.cbm
 !backend/app/ml/models/champion/model_metadata.json
+catboost_info/
+frontend/.temp.css

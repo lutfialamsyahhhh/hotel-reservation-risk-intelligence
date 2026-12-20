@@ -1,0 +1,5 @@
+Bagian_Data,Proporsi,Jumlah_Baris,Kelas_0_Tidak_Batal,Kelas_1_Batal,Persentase_Batal_Pct
+Data Latih (Training Set),70%,83447,52508,30939,37.08
+Data Validasi (Validation Set),15%,17881,11251,6630,37.08
+Data Uji (Test Set),15%,17882,11252,6630,37.08
+Total Data Bersih,100%,119210,75011,44199,37.08
